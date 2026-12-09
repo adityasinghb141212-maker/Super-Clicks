@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d1d">
+<meta name="description" content="Super Clicks — turn a selfie into your own superhero-style portrait. Choose a hero effect, add a title, and share your creation.">
+<title>Super Clicks — Become the Hero</title>
+<style>
+:root{--bg:#080c1b;--panel:#111a31;--muted:#aab5d0;--white:#f7f8ff;--cyan:#57e6ff;--pink:#ff4fa3;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#182b58 0%,transparent 40%),radial-gradient(ellipse at 90% 20%,#3b174c 0%,transparent 32%),var(--bg);color:var(--white);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+button,input{font:inherit}.wrap{width:min(1100px,92%);margin:auto}
+nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font-size:1.25rem;font-weight:900;letter-spacing:.08em}.logo span{color:var(--cyan)}.navtag{color:var(--muted);font-size:.88rem}
+.hero{padding:76px 0 48px;text-align:center}.eyebrow{color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,8vw,5.8rem);line-height:.98;margin:18px 0;background:linear-gradient(100deg,#fff 15%,#74eaff 52%,#ff78bb 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:650px;margin:20px auto;color:var(--muted);font-size:1.08rem;line-height:1.7}
+.cta{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:14px 24px;border:0;border-radius:999px;background:linear-gradient(100deg,var(--cyan),#a5a1ff,var(--pink));color:#08101f;font-weight:900;text-decoration:none;cursor:pointer;box-shadow:0 10px 35px #57e6ff2c}
+.section-title{text-align:center;margin:30px 0 20px;font-size:1.7rem}
+.studio{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;padding-bottom:70px}
+.panel{background:linear-gradient(145deg,rgba(22,33,60,.96),rgba(13,19,37,.96));border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 18px 60px #0005}
+.preview{position:relative;overflow:hidden;border-radius:18px;background:#050916;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+canvas{width:100%;height:100%;object-fit:contain;display:none}
+.placeholder{text-align:center;padding:25px;color:var(--muted)}.placeholder .camera{font-size:3rem;display:block;margin-bottom:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.btn{border:1px solid var(--line);background:#202d4b;color:var(--white);border-radius:12px;padding:11px 14px;font-weight:750;cursor:pointer}
+.btn.primary{background:var(--cyan);color:#06101d;border-color:transparent}.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:.82rem;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 20px}
+.filter{min-height:76px;text-align:left;border:1px solid var(--line);border-radius:14px;background:#172340;color:white;padding:12px;cursor:pointer}
+.filter strong{display:block;font-size:.96rem}.filter small{color:var(--muted)}.filter.active{border:1px solid var(--cyan);background:#16364a;box-shadow:0 0 0 2px #57e6ff20}
+label{display:block;color:#dce5ff;font-weight:750;font-size:.9rem;margin:15px 0 7px}
+input[type=text]{width:100%;background:#080f21;border:1px solid var(--line);border-radius:12px;padding:13px;color:white;outline:none}
+input[type=text]:focus{border-color:var(--cyan)}
+.output-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.status{min-height:22px;color:var(--cyan);font-size:.85rem;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);font-size:.82rem;line-height:1.6}
+@media(max-width:760px){.studio{grid-template-columns:1fr}.hero{padding-top:55px}.navtag{font-size:.75rem}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<nav class="wrap"><div class="logo">HERO<span>LENS</span> ✦</div><div class="navtag">YOUR FACE. YOUR HERO STORY.</div></nav>
+<header class="hero wrap">
+  <div class="eyebrow">The superhero selfie studio</div>
+  <h1>YOUR HERO<br>ERA STARTS NOW.</h1>
+  <p>Take a photo or choose one from your device. Try comic-book-inspired hero effects, give your portrait a title, then download or share your creation.</p>
+  <a class="cta" href="#studio">⚡ ENTER THE STUDIO</a>
+</header>
+<main class="wrap" id="studio">
+  <h2 class="section-title">Create your hero portrait</h2>
+  <div class="studio">
+    <section class="panel">
+      <div class="preview">
+        <canvas id="canvas" width="900" height="675"></canvas>
+        <div class="placeholder" id="placeholder"><span class="camera">📸</span><strong>Your portrait appears here</strong><p>Start with your camera or upload a photo.</p></div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="cameraBtn">📷 Open camera</button>
+        <button class="btn" id="uploadBtn">＋ Upload photo</button>
+        <button class="btn" id="flipBtn" disabled>↻ Flip</button>
+        <input id="fileInput" type="file" accept="image/*" hidden>
+      </div>
+      <video id="video" autoplay playsinline muted hidden></video>
+      <div class="controls">
+        <button class="btn" id="captureBtn" disabled>Take photo</button>
+        <button class="btn" id="stopBtn" disabled>Close camera</button>
+      </div>
+      <p class="hint">Camera access works on a published HTTPS website. If camera access is unavailable, use Upload photo. Your photo stays in this browser unless you choose to share it.</p>
+    </section>
+    <section class="panel">
+      <h3 style="margin:2px 0 4px">Choose your hero effect</h3>
+      <p class="hint" style="margin-top:0">Original comic-style effects inspired by superhero themes.</p>
+      <div class="filters" id="filters">
+        <button class="filter active" data-filter="cosmic"><strong>🌌 Cosmic Guardian</strong><small>Starlight + energy glow</small></button>
+        <button class="filter" data-filter="web"><strong>🕸️ Web Shadow</strong><small>Cool blue comic tones</small></button>
+        <button class="filter" data-filter="armor"><strong>🤖 Tech Armor</strong><small>Metallic red + gold</small></button>
+        <button class="filter" data-filter="thunder"><strong>⚡ Thunder Force</strong><small>Electric violet glow</small></button>
+        <button class="filter" data-filter="gamma"><strong>💚 Gamma Power</strong><small>Bold green energy</small></button>
+        <button class="filter" data-filter="mystic"><strong>🔮 Mystic Portal</strong><small>Magical purple light</small></button>
+        <button class="filter" data-filter="comic"><strong>💥 Comic Legend</strong><small>High-contrast comic look</small></button>
+        <button class="filter" data-filter="stealth"><strong>🌑 Night Sentinel</strong><small>Dark cinematic style</small></button>
+      </div>
+      <label for="titleInput">Give your portrait a title</label>
+      <input id="titleInput" type="text" maxlength="48" placeholder="e.g. The Guardian of Earth">
+      <div class="output-actions">
+        <button class="btn primary" id="downloadBtn" disabled>⬇ Download portrait</button>
+        <button class="btn" id="shareBtn" disabled>↗ Share portrait</button>
+      </div>
+      <div class="status" id="status" aria-live="polite">Choose a photo to begin.</div>
+      <p class="hint">Sharing opens your phone's share menu when supported. This starter version does not upload photos to a public gallery or store them on a server.</p>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">SUPER CLICKS · A fan-made superhero-style photo experience. Not affiliated with or endorsed by Marvel or any film studio. Use photos you have permission to use. Avoid sharing private images publicly.<div style="margin-top:18px;text-align:center;color:#57e6ff;font-weight:800;font-size:1rem;">@ Aditya Singh</div></div></footer>
+<script>
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+const placeholder=document.getElementById('placeholder'),video=document.getElementById('video');
+const fileInput=document.getElementById('fileInput'),statusEl=document.getElementById('status');
+const captureBtn=document.getElementById('captureBtn'),stopBtn=document.getElementById('stopBtn');
+let photo=null,filter='cosmic',stream=null,flipped=false;
+const palettes={
+ cosmic:['#4deaff','#bd69ff'],web:['#159dff','#d8f5ff'],armor:['#ff3b45','#ffd45a'],
+ thunder:['#a45bff','#f5edff'],gamma:['#3aff76','#c8ff42'],mystic:['#b04dff','#54eaff'],
+ comic:['#ffcf32','#ff477e'],stealth:['#29365f','#91b8ff']
+};
+function draw(){
+ if(!photo)return;
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+ ctx.save();if(flipped){ctx.translate(w,0);ctx.scale(-1,1)}
+ const scale=Math.max(w/photo.width,h/photo.height),dw=photo.width*scale,dh=photo.height*scale;
+ ctx.filter=filter==='comic'?'contrast(1.3) saturate(1.35)':filter==='stealth'?'brightness(.72) contrast(1.2) saturate(.8)':filter==='gamma'?'saturate(1.5) contrast(1.1)':'saturate(1.15) contrast(1.06)';
+ ctx.drawImage(photo,(w-dw)/2,(h-dh)/2,dw,dh);ctx.filter='none';ctx.restore();
+ const [a,b]=palettes[filter];
+ const glow=ctx.createRadialGradient(w*.5,h*.48,40,w*.5,h*.48,w*.8);glow.addColorStop(0,a+'00');glow.addColorStop(1,a+'55');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ // Decorative original energy frame
+ ctx.save();ctx.lineWidth=13;ctx.strokeStyle=a;ctx.globalAlpha=.85;ctx.strokeRect(15,15,w-30,h-30);
+ ctx.globalAlpha=.55;ctx.lineWidth=4;ctx.strokeStyle=b;ctx.strokeRect(31,31,w-62,h-62);
+ // Small comic energy accents
+ for(let i=0;i<9;i++){let x=(i*137+55)%w,y=(i*83+35)%h;ctx.fillStyle=i%2?a:b;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,5+(i%3)*3,0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+ const title=document.getElementById('titleInput').value.trim();
+ if(title){ctx.save();ctx.fillStyle='rgba(4,8,22,.72)';ctx.fillRect(0,h-92,w,92);ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor=a;ctx.shadowBlur=14;ctx.fillText(title.slice(0,48),w/2,h-37,w-60);ctx.restore()}
+ canvas.style.display='block';placeholder.style.display='none';
+ document.getElementById('downloadBtn').disabled=false;document.getElementById('shareBtn').disabled=false;
+}
+function loadImage(src){const img=new Image();img.onload=()=>{photo=img;flipped=false;draw();statusEl.textContent='Portrait ready. Pick an effect and add a title.'};img.onerror=()=>statusEl.textContent='Could not open that image. Try another photo.';img.src=src}
+document.getElementById('uploadBtn').onclick=()=>fileInput.click();
+fileInput.onchange=e=>{const f=e.target.files[0];if(f){if(!f.type.startsWith('image/')){statusEl.textContent='Please choose an image file.';return}loadImage(URL.createObjectURL(f));stopCamera()}};
+document.getElementById('cameraBtn').onclick=async()=>{
+ if(!navigator.mediaDevices?.getUserMedia){statusEl.textContent='Camera is not available here. Try Upload photo.';return}
+ try{stopCamera();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=stream;video.hidden=false;await video.play();captureBtn.disabled=false;stopBtn.disabled=false;statusEl.textContent='Camera is on. Press Take photo when ready.'}
+ catch(e){statusEl.textContent='Camera permission was not granted or the camera is unavailable. Try Upload photo.'}
+};
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;video.hidden=true;captureBtn.disabled=true;stopBtn.disabled=true}
+captureBtn.onclick=()=>{if(!video.videoWidth)return;const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').translate(c.width,0);c.getContext('2d').scale(-1,1);c.getContext('2d').drawImage(video,0,0);loadImage(c.toDataURL('image/jpeg',.92));stopCamera()};
+stopBtn.onclick=stopCamera;
+document.getElementById('flipBtn').onclick=()=>{flipped=!flipped;draw()};
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));draw()});
+document.getElementById('titleInput').addEventListener('input',draw);
+document.getElementById('downloadBtn').onclick=()=>{if(!photo)return;const a=document.createElement('a');a.download='super-clicks-portrait.png';a.href=canvas.toDataURL('image/png');a.click();statusEl.textContent='Portrait downloaded to your device.'};
+document.getElementById('shareBtn').onclick=async()=>{if(!photo)return;canvas.toBlob(async blob=>{if(!blob)return;const file=new File([blob],'super-clicks-portrait.png',{type:'image/png'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:document.getElementById('titleInput').value||'My Hero Portrait',text:'Made with Super Clicks'});statusEl.textContent='Share menu opened.'}else{statusEl.textContent='File sharing is not supported here. Download the portrait and share it from your gallery.'}}catch(err){if(err.name!=='AbortError')statusEl.textContent='Sharing was unavailable. Download the portrait instead.'}},'image/png')};
+</script>
+</body>
+</html>
